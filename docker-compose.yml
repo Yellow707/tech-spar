@@ -1,0 +1,15 @@
+version: '3.8'
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - JWT_SECRET=supersecret
+      - CLIENT_ORIGIN=http://localhost:4000
+    volumes:
+      - ./backend:/app
+    command: npm start

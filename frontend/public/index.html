@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Financial Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Personal Finance Dashboard</h1>
+      <p>Track spending, goals, and allocations with the 50/30/20 rule.</p>
+    </header>
+
+    <main class="grid">
+      <section>
+        <h2>Auth</h2>
+        <div class="card">
+          <input id="email" placeholder="Email" />
+          <input id="password" type="password" placeholder="Password" />
+          <div class="stack">
+            <button id="register">Register</button>
+            <button id="login">Login</button>
+            <button id="logout" class="ghost">Logout</button>
+          </div>
+          <p id="auth-status"></p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Default Categories</h2>
+        <div class="card" id="categories"></div>
+      </section>
+
+      <section>
+        <h2>Add Expense</h2>
+        <div class="card">
+          <input id="expense-amount" type="number" placeholder="Amount" />
+          <input id="expense-date" type="date" />
+          <select id="expense-category"></select>
+          <select id="expense-subcategory"></select>
+          <input id="expense-description" placeholder="Description" />
+          <button id="add-expense">Add</button>
+          <div id="expense-log" class="stack"></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Financial Data</h2>
+        <div class="card">
+          <input id="income" type="number" placeholder="Monthly income" />
+          <input id="needs" type="number" placeholder="Mandatory expenses" />
+          <input id="wants" type="number" placeholder="Desired expenses" />
+          <button id="save-financial">Save</button>
+          <pre id="financial-summary"></pre>
+        </div>
+      </section>
+
+      <section>
+        <h2>Reports</h2>
+        <div class="card">
+          <button id="load-report">Load Summary</button>
+          <pre id="report-output"></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Default categories follow the 50/30/20 methodology. Add custom categories via the API.</p>
+    </footer>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

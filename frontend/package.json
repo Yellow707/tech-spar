@@ -1,0 +1,9 @@
+{
+  "name": "financial-dashboard-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npx serve public",
+    "build": "mkdir -p public/src/js public/components && cp -r src/js/*.js public/src/js/"
+  }
+}
