@@ -1,0 +1,751 @@
+Technical Specification: Personal Finance Management Web Application
+
+## 1. Project Overview
+
+Develop a full-featured web application for personal finance management with the following capabilities:
+- Income and expense tracking
+- Financial status analysis using the 50/30/20 methodology
+- Setting and tracking financial goals
+- Data synchronization across browsers and devices
+- Deployment on personal server
+
+## 2. Application Architecture
+
+### 2.1 Technology Stack
+
+**Backend:**
+- Node.js with Express.js
+- PostgreSQL or MongoDB for data storage
+- JWT for authentication
+- CORS for security
+
+**Frontend:**
+- HTML5, CSS3, JavaScript (vanilla JS or React)
+- Responsive design for mobile and desktop devices
+
+**DevOps:**
+- Docker for containerization
+- Docker Compose for local deployment
+
+### 2.2 Project Structure
+
+financial-dashboard/
+|-- backend/
+|   |-- config/
+|   |   |-- database.js
+|   |   |-- categories.js
+|   |   `-- env.example
+|   |-- controllers/
+|   |   |-- authController.js
+|   |   |-- expenseController.js
+|   |   |-- goalController.js
+|   |   |-- reportController.js
+|   |   `-- categoryController.js
+|   |-- models/
+|   |   |-- User.js
+|   |   |-- Expense.js
+|   |   |-- Goal.js
+|   |   `-- Category.js
+|   |-- routes/
+|   |   |-- auth.js
+|   |   |-- expenses.js
+|   |   |-- goals.js
+|   |   |-- reports.js
+|   |   `-- categories.js
+|   |-- middleware/
+|   |   |-- auth.js
+|   |   `-- errorHandler.js
+|   |-- app.js
+|   |-- server.js
+|   `-- package.json
+|-- frontend/
+|   |-- public/
+|   |   |-- index.html
+|   |   |-- style.css
+|   |   `-- favicon.ico
+|   |-- src/
+|   |   |-- js/
+|   |   |   |-- auth.js
+|   |   |   |-- expenses.js
+|   |   |   |-- goals.js
+|   |   |   |-- reports.js
+|   |   |   |-- categories.js
+|   |   |   `-- api.js
+|   |   `-- components/
+|   `-- package.json
+|-- docker-compose.yml
+|-- .dockerignore
+|-- .gitignore
+`-- README.md
+
+## 3. Expense Category System
+
+### 3.1 Predefined Category Structure
+
+Each category has the following properties:
+- id: Unique identifier
+- name: Display name
+- type: Category type (needs, wants, savings)
+- icon: Icon emoji or identifier
+- color: Hex color code for visualization
+- subcategories: Array of subcategories for better organization
+- defaultBudgetPercentage: Default budget allocation for planning
+
+### 3.2 Category Types and Classification
+
+**NEEDS (50% of income)**
+Essential expenses for basic living:
+
+1. **Housing**
+   - Rent/Mortgage payment
+   - Property tax
+   - Home insurance
+   - Utilities (water, gas, electricity)
+   - Internet/Phone
+   - Home maintenance
+   - Furniture and appliances
+
+2. **Food and Groceries**
+   - Grocery shopping
+   - Farmers market
+   - Bulk buying
+   - Meal delivery services
+   - Coffee/Tea at home
+
+3. **Transportation**
+   - Car payment/Lease
+   - Gas/Fuel
+   - Car insurance
+   - Vehicle maintenance
+   - Public transport
+   - Parking
+   - Vehicle registration
+
+4. **Healthcare**
+   - Health insurance premiums
+   - Medical visits
+   - Prescription medications
+   - Dental care
+   - Vision care
+   - Mental health services
+   - Vitamins and supplements
+
+5. **Education (Essential)**
+   - Tuition fees
+   - School supplies
+   - Required textbooks
+   - Online courses (professional development)
+
+6. **Childcare and Family**
+   - Daycare/Babysitting
+   - School lunch programs
+   - Children's essentials
+
+**WANTS (30% of income)**
+Discretionary spending for lifestyle:
+
+1. **Entertainment**
+   - Movies and cinema
+   - Concerts and events
+   - Gaming
+   - Hobbies and crafts
+   - Books and audiobooks
+   - Streaming services (Netflix, Spotify, etc.)
+   - Amusement parks
+   - Dining out restaurants
+
+2. **Dining and Restaurants**
+   - Fast food
+   - Casual dining
+   - Fine dining
+   - Delivery services
+   - Bars and nightlife
+
+3. **Shopping and Fashion**
+   - Clothing and shoes
+   - Accessories
+   - Jewelry
+   - Designer items
+   - Seasonal clothing
+
+4. **Subscriptions and Memberships**
+   - Gym membership
+   - Streaming services
+   - Software subscriptions
+   - Magazine subscriptions
+   - Membership clubs
+   - Premium apps
+
+5. **Travel and Vacation**
+   - Flights
+   - Hotels and accommodations
+   - Tours and activities
+   - Travel insurance
+   - Car rental
+   - Vacation meals and shopping
+
+6. **Personal Care and Beauty**
+   - Haircuts and salon
+   - Skincare and cosmetics
+   - Massage and spa
+   - Personal grooming supplies
+   - Fitness classes
+
+7. **Hobbies and Recreation**
+   - Sports equipment
+   - Musical instruments
+   - Art supplies
+   - Gaming equipment
+   - Photography equipment
+
+8. **Gifts and Celebrations**
+   - Birthday gifts
+   - Wedding gifts
+   - Holiday gifts
+   - Special occasion celebrations
+   - Donations and charity
+
+**SAVINGS (20% of income)**
+Financial security and future planning:
+
+1. **Emergency Fund**
+   - Direct transfer to emergency savings
+   - High-yield savings account deposits
+
+2. **Investments**
+   - Stock purchases
+   - Mutual fund contributions
+   - Bond purchases
+   - ETF investments
+   - Cryptocurrency purchases
+
+3. **Retirement Savings**
+   - 401(k) contributions
+   - IRA contributions
+   - Pension contributions
+
+4. **Debt Repayment**
+   - Credit card payments (principal)
+   - Loan payments
+   - Student loan payments
+
+5. **Goal Savings**
+   - Home down payment
+   - Car purchase fund
+   - Vacation fund
+   - Education fund
+
+6. **Insurance**
+   - Life insurance premiums
+   - Disability insurance
+   - Umbrella insurance
+
+### 3.3 Category Configuration in Database
+
+Example category structure:
+{
+  "id": "uuid",
+  "name": "Housing",
+  "type": "needs",
+  "icon": "house",
+  "color": "#218289",
+  "order": 1,
+  "subcategories": [
+    {
+      "id": "uuid",
+      "name": "Rent/Mortgage",
+      "icon": "building"
+    },
+    {
+      "id": "uuid",
+      "name": "Utilities",
+      "icon": "lightning"
+    }
+  ],
+  "defaultBudgetPercentage": 30,
+  "canDelete": false,
+  "isActive": true
+}
+
+### 3.4 Functional Requirements for Categories
+
+**Category Management:**
+- Admin can create custom categories
+- Users can create personal custom categories (optional)
+- Categories cannot be deleted if expenses exist (soft delete)
+- Categories can be reordered for UI display
+- Subcategories improve expense organization
+- Categories have color coding for visual analytics
+
+**Category Filtering:**
+- Filter expenses by category type (needs/wants/savings)
+- Filter expenses by specific category
+- Filter expenses by subcategory
+- Multi-select filtering available
+- Save custom filter presets
+
+**Category Analytics:**
+- Group expenses by category
+- Show percentage of income per category
+- Compare actual spending vs. recommended allocation
+- Historical category trends
+- Category spending alerts
+
+### 3.5 API Endpoints for Categories
+
+GET /api/categories - get all categories with subcategories
+GET /api/categories/:type - get categories by type (needs/wants/savings)
+GET /api/categories/:id - get single category details
+POST /api/categories - create custom category (if enabled)
+PUT /api/categories/:id - update category properties
+DELETE /api/categories/:id - soft delete category
+GET /api/categories/stats/breakdown - category spending breakdown
+GET /api/categories/stats/allocation - compare actual vs. recommended
+POST /api/categories/:id/subcategories - add subcategory
+DELETE /api/categories/:id/subcategories/:subId - remove subcategory
+
+### 3.6 Default Categories
+
+System comes preloaded with 30+ predefined categories organized by type:
+
+**NEEDS (6 main categories, approximately 15 subcategories)**
+- Housing (Rent/Mortgage, Utilities, Insurance, Maintenance)
+- Food and Groceries (Groceries, Market, Meal Delivery)
+- Transportation (Car Payment, Gas, Insurance, Maintenance)
+- Healthcare (Insurance, Doctor, Pharmacy, Dental)
+- Education (Tuition, Books, Courses)
+- Childcare (Daycare, Babysitting, Essentials)
+
+**WANTS (8 main categories, approximately 25 subcategories)**
+- Entertainment (Movies, Gaming, Hobbies)
+- Dining and Restaurants (Fast Food, Casual, Fine Dining)
+- Shopping and Fashion (Clothing, Accessories, Designer)
+- Subscriptions (Streaming, Gym, Apps, Memberships)
+- Travel and Vacation (Flights, Hotels, Activities)
+- Personal Care (Haircut, Spa, Cosmetics)
+- Hobbies and Recreation (Sports, Music, Art)
+- Gifts and Celebrations (Gifts, Donations)
+
+**SAVINGS (6 main categories, approximately 10 subcategories)**
+- Emergency Fund (Savings Account, Cash)
+- Investments (Stocks, Mutual Funds, ETF, Crypto)
+- Retirement (401k, IRA, Pension)
+- Debt Repayment (Credit Card, Loans, Student Loans)
+- Goal Savings (Home, Car, Vacation, Education)
+- Insurance (Life, Disability, Umbrella)
+
+## 4. Functional Requirements
+
+### 4.1 Authentication and Authorization
+
+**Requirements:**
+- User registration with email and password
+- User login to system
+- Password recovery via email
+- System logout
+- Token storage in localStorage (for web) or cookies (with httpOnly flag)
+- Each user sees only their own data
+
+**Endpoints:**
+- POST /api/auth/register - user registration
+- POST /api/auth/login - user login
+- POST /api/auth/logout - user logout
+- POST /api/auth/reset-password - password recovery
+- GET /api/auth/verify - token verification
+
+### 4.2 Income Management (Audit)
+
+**Requirements:**
+- Input monthly income amount
+- Input mandatory expenses amount
+- Input desired expenses amount
+- Calculate percentage of needs from income
+- Calculate available amount for savings
+- Automatic calculation using 50/30/20 methodology
+
+**Endpoints:**
+- GET /api/financial-data - get current financial data
+- PUT /api/financial-data - update financial data
+
+### 4.3 Expense Management
+
+**Requirements:**
+- Add new expenses with category, subcategory, amount, and description
+- Delete expenses
+- Edit expenses
+- Filter by category type (needs/wants/savings)
+- Filter by specific category and subcategory
+- Filter by date range (daily, weekly, monthly, yearly)
+- Expense statistics by categories with percentages
+- Expense history with dates
+- Search expenses by description
+
+**Endpoints:**
+- POST /api/expenses - add expense
+- GET /api/expenses - get all expenses (with filtering)
+- GET /api/expenses?month=2025-12 - expenses for specific month
+- GET /api/expenses?category=housing - expenses by category
+- GET /api/expenses?type=needs - expenses by type
+- PUT /api/expenses/:id - update expense
+- DELETE /api/expenses/:id - delete expense
+- GET /api/expenses/stats/by-category - statistics by category
+- GET /api/expenses/stats/by-type - statistics by type
+- GET /api/expenses/stats/monthly - monthly statistics
+
+### 4.4 Goal Management
+
+**Requirements:**
+- Create financial goals (name, target amount, deadline in months)
+- Track goal progress
+- Add savings to goals
+- Delete goals
+- Calculate required monthly contribution
+- Link goals to specific categories
+
+**Endpoints:**
+- POST /api/goals - create goal
+- GET /api/goals - get all goals
+- PUT /api/goals/:id - update goal
+- DELETE /api/goals/:id - delete goal
+- POST /api/goals/:id/add-amount - add savings to goal
+
+### 4.5 Reports and Analytics
+
+**Requirements:**
+- Expense chart by categories
+- Expense chart by types (needs/wants/savings)
+- Expense chart by months
+- Comparison of actual expenses with 50/30/20 plan
+- Monthly financial status report
+- Goal achievement forecast
+- Category trend analysis over time
+
+**Endpoints:**
+- GET /api/reports/monthly - monthly report
+- GET /api/reports/category-breakdown - category breakdown
+- GET /api/reports/type-breakdown - breakdown by type
+- GET /api/reports/budget-compliance - budget compliance with 50/30/20
+- GET /api/reports/goals-forecast - goals achievement forecast
+- GET /api/reports/trends - spending trends over time
+
+### 4.6 Data Import and Export
+
+**Requirements:**
+- Export all data to JSON with export date
+- Import data from JSON file
+- CSV export of expenses for Excel analysis
+- Export by category or type filters
+
+**Endpoints:**
+- GET /api/data/export - download all data as JSON
+- POST /api/data/import - upload data from JSON
+- GET /api/data/export-csv - export expenses as CSV
+
+## 5. Non-Functional Requirements
+
+### 5.1 Performance
+- Page load time: less than 2 seconds
+- API response time: less than 500 ms
+- Support for 1000+ expense records without slowdown
+- Category filtering should be instant
+
+### 5.2 Security
+- All passwords hashed using bcrypt
+- All data transmitted over HTTPS
+- CORS only for trusted domains
+- API rate limiting (100 requests per minute per user)
+- SQL injection prevention (prepared statements)
+- CSRF protection
+
+### 5.3 Scalability
+- Architecture allows adding new categories dynamically
+- API ready for mobile application
+- Support for multiple accounts/wallets in future
+- Category system can handle hundreds of categories
+
+### 5.4 Availability
+- Minimum 99 percent uptime
+- Regular database backups (daily)
+- Error logging and monitoring
+
+## 6. UI/UX Requirements
+
+### 6.1 Design
+
+**Color Scheme:**
+- Primary color: #218289 (dark teal)
+- Success: #32b8c6 (light teal)
+- Warning: #e6815f (orange)
+- Error: #ff5459 (red)
+- Background: #fcfcf9 (light gray)
+- Text: #134252 (dark blue-gray)
+- Needs category: #2180c6 (blue)
+- Wants category: #e6815f (orange)
+- Savings category: #32b8c6 (teal)
+
+**Typography:**
+- Main font: system fonts (Apple System, Segoe UI, etc.)
+- Monospace: Berkeley Mono or equivalent
+
+### 6.2 Pages and Components
+
+**Dashboard (Home Page):**
+- Cards with key metrics (income, expenses, savings)
+- Progress rings showing 50/30/20 distribution by type
+- Category spending visualization
+- Goal progress indicators
+- Recent transactions
+
+**Expenses Page:**
+- Form to add expense with:
+  - Category type selector (needs/wants/savings)
+  - Category selector with icons
+  - Subcategory selector (if available)
+  - Amount input
+  - Date picker
+  - Description field
+  - Tags (optional)
+- Expense table with:
+  - Category color coding
+  - Category icons
+  - Sorting and filtering
+  - Category/type filters
+  - Date range filter
+  - Search functionality
+- Pie/donut chart showing distribution by category
+- Bar chart showing distribution by type
+- Detailed statistics table
+
+**Goals Page:**
+- List of goals with progress bars
+- Form to add new goal with category linking
+- Ability to add savings
+- Monthly contribution calculation
+- Goal completion forecast
+
+**Reports Page:**
+- Expense charts by categories with icons
+- Comparison with planned budget (by type)
+- Category spending trends over months
+- Goal forecasts
+- Category breakdown with percentages
+
+**Categories Management Page (Admin):**
+- List of all categories with type indicators
+- Add custom category (if enabled)
+- Edit category properties
+- Toggle category active/inactive
+- Manage subcategories
+- Reorder categories
+
+### 6.3 Responsiveness
+- Mobile-first approach
+- Works on: iOS Safari, Chrome, Firefox
+- Works on: Android Chrome, Firefox
+- Desktop: Chrome, Firefox, Safari, Edge
+
+## 7. Data Models
+
+### 7.1 User
+{
+  id: UUID,
+  email: string (unique),
+  password: string (hashed),
+  firstName: string,
+  lastName: string,
+  avatar: string (URL),
+  currency: string (default: USD),
+  createdAt: timestamp,
+  updatedAt: timestamp
+}
+
+### 7.2 Category
+{
+  id: UUID,
+  name: string,
+  type: enum (needs, wants, savings),
+  icon: string,
+  color: string (hex),
+  order: integer,
+  defaultBudgetPercentage: number,
+  canDelete: boolean,
+  isActive: boolean,
+  isCustom: boolean,
+  createdBy: UUID (null for system categories),
+  createdAt: timestamp,
+  updatedAt: timestamp
+}
+
+### 7.3 Subcategory
+{
+  id: UUID,
+  categoryId: UUID (foreign key),
+  name: string,
+  icon: string,
+  order: integer,
+  isActive: boolean,
+  createdAt: timestamp,
+  updatedAt: timestamp
+}
+
+### 7.4 Expense
+{
+  id: UUID,
+  userId: UUID (foreign key),
+  categoryId: UUID (foreign key),
+  subcategoryId: UUID (foreign key, optional),
+  amount: number,
+  description: string,
+  date: date,
+  tags: string[] (optional),
+  receipt: string (URL, optional),
+  createdAt: timestamp,
+  updatedAt: timestamp
+}
+
+### 7.5 Goal
+{
+  id: UUID,
+  userId: UUID (foreign key),
+  name: string,
+  targetAmount: number,
+  currentAmount: number,
+  deadline: date,
+  categoryId: UUID (foreign key, optional),
+  priority: enum (low, medium, high),
+  createdAt: timestamp,
+  updatedAt: timestamp
+}
+
+### 7.6 FinancialData
+{
+  id: UUID,
+  userId: UUID (foreign key),
+  monthYear: string (YYYY-MM),
+  income: number,
+  createdAt: timestamp,
+  updatedAt: timestamp
+}
+
+## 8. Deployment
+
+### 8.1 Local Deployment
+
+**Requirements:**
+- Docker 20.10+
+- Docker Compose 1.29+
+
+**Instructions:**
+git clone <repo-url>
+cd financial-dashboard
+cp backend/.env.example backend/.env
+docker-compose up -d
+# Application available at http://localhost:3000
+
+### 8.2 Cloud Deployment
+
+**Recommended Platforms:**
+- Heroku (simple deployment)
+- DigitalOcean (VPS with Docker)
+- AWS EC2 (full control)
+- Render (modern alternative to Heroku)
+
+**Minimum Requirements:**
+- 1 vCPU
+- 512 MB RAM
+- 10 GB SSD
+- PostgreSQL 12+
+
+### 8.3 Environment Variables
+
+# Backend
+NODE_ENV=production
+PORT=3000
+DATABASE_URL=postgresql://user:password@localhost:5432/financial_db
+JWT_SECRET=<random-secure-string>
+JWT_EXPIRE=7d
+CORS_ORIGIN=https://yourdomain.com
+SMTP_HOST=<email-service>
+SMTP_PORT=587
+SMTP_USER=<email>
+SMTP_PASS=<password>
+
+# Frontend
+REACT_APP_API_URL=https://api.yourdomain.com
+REACT_APP_ENV=production
+
+## 9. Testing
+
+### 9.1 Unit Tests
+- Jest for backend
+- Vitest/Jest for frontend
+- Minimum 70 percent code coverage
+- Category filtering tests
+- Category aggregation tests
+
+### 9.2 Integration Tests
+- API endpoints testing
+- Database testing
+- Authentication testing
+- Category system testing
+
+### 9.3 E2E Tests
+- Cypress for user scenarios
+- Expense creation with categories
+- Filtering and reporting flows
+
+## 10. Documentation
+
+**Required Documentation:**
+- README.md with installation instructions
+- API documentation (Swagger/OpenAPI) with category endpoints
+- Architecture diagrams (UML, ERD)
+- Category system documentation
+- User guide for end users
+- Developer guide for developers
+
+## 11. Acceptance Criteria
+
+PASS: Application deploys via Docker Compose on local machine
+PASS: All API endpoints work according to specification
+PASS: JWT authentication functions properly
+PASS: Data persists in database and syncs across browsers
+PASS: Interface works on mobile and desktop devices
+PASS: All category filters and sorting implemented
+PASS: Charts and statistics display correctly by category and type
+PASS: Import/export works without errors
+PASS: Category color coding visible in all visualizations
+PASS: Subcategories work for detailed expense tracking
+PASS: Documentation is complete and up-to-date
+PASS: Code has unit test coverage of minimum 70 percent
+PASS: Category system is initialized on first run
+
+## 12. Timeline and Budget
+
+- **Timeline:** 4-6 weeks
+- **Phases:**
+  - Week 1: Setup, architecture, database models including categories
+  - Week 2: Category system, API endpoints
+  - Week 3: Frontend with category UI
+  - Week 4: Integration, category filtering and analytics
+  - Week 5: Optimization, documentation
+  - Week 6: Deployment, final fixes
+
+## 13. Future Enhancements
+
+- Bank API integration (Plaid) with automatic categorization
+- Expense categorization with AI and ML
+- Budget notifications (email, push) per category
+- Shared budget management (family budget)
+- Mobile application (React Native)
+- Category-based recurring expenses
+- Custom category rules and auto-categorization
+- Spending goal alerts per category
+- Accounting software integration
+
+---
+
+Created: 2025-12-05
+Version: 1.2 (encoding fixed)
+Status: Ready for development
+Last Updated: 2025-12-05
