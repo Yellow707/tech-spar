@@ -1,0 +1,41 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: finance
+      POSTGRES_PASSWORD: finance
+      POSTGRES_DB: financial_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+
+  api:
+    build: ./backend
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=postgresql://finance:finance@db:5432/financial_db
+      - CORS_ORIGIN=http://localhost:5173
+    depends_on:
+      - db
+    ports:
+      - '3000:3000'
+    command: npm start
+
+  frontend:
+    image: node:18-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - '5173:5173'
+    command: sh -c "npm install && npm run dev"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

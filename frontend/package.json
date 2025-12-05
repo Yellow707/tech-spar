@@ -1,0 +1,14 @@
+{
+  "name": "financial-dashboard-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vanilla JS + static HTML frontend for the personal finance dashboard",
+  "scripts": {
+    "build": "mkdir -p public/js && cp -R src/js/* public/js/",
+    "dev": "npm run build && npx serve public -l 5173",
+    "start": "npm run dev"
+  },
+  "devDependencies": {
+    "serve": "^14.2.1"
+  }
+}

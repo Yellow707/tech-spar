@@ -1,0 +1,10 @@
+node_modules
+.env
+backend/.env
+frontend/node_modules
+frontend/public/js/*.map
+frontend/public/js/*.ts
+*.log
+.DS_Store
+dist
+tmp
