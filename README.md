@@ -8,7 +8,7 @@ The backend uses in-memory storage for quick demos and can be swapped for Postgr
   - `models/`: In-memory models for users, expenses, goals, categories, and shared data store.
 - `frontend/`:
   - `public/`: Static assets served by Express.
-  - `src/js/`: Modular ES modules (auth, expenses, reports, categories, financial data) copied into `public/src/js` via the `build` script.
+  - `src/js/`: Modular ES modules (auth, expenses, reports, categories, financial data) served directly at `/src/js` for easy development.
 - `docker-compose.yml`: Runs the API server (and can be extended with a database).
 
 ## Getting started
@@ -20,13 +20,7 @@ The backend uses in-memory storage for quick demos and can be swapped for Postgr
    ```
    The server exposes REST endpoints at `http://localhost:4000` and serves the static UI from `frontend/public`.
 
-2. Sync frontend modules into the public folder (only needed if you edit `frontend/src/js`):
-   ```bash
-   cd frontend
-   npm run build
-   ```
-
-3. Visit `http://localhost:4000` to open the dashboard. Register or log in, then add expenses, update financial data, and view summaries.
+2. Visit `http://localhost:4000` to open the dashboard. Register or log in, then add expenses, update financial data, and view summaries. The server also serves `/src/js` directly from `frontend/src/js`, so no build step is required.
 
 ## Environment variables
 Copy `backend/config/env.example` to `.env` and adjust as needed:

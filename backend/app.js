@@ -32,7 +32,9 @@ app.use('/api/financial-data', financialDataRoutes);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const publicDir = path.resolve(__dirname, '../frontend/public');
+const srcDir = path.resolve(__dirname, '../frontend/src');
 app.use(express.static(publicDir));
+app.use('/src', express.static(srcDir));
 
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 app.use(errorHandler);
